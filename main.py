@@ -2,27 +2,51 @@
 # the open-source pygame library
 # throughout this file
 import pygame
+import sys
 from constants import *
-from player import *
+from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     pygame.init()
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     clock = pygame.time.Clock()
-    dt = 0
-    current_player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+    current_asteroid_field = AsteroidField()
+
+    Player.containers = (drawable, updatable)
+
+    current_player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
+    
+    dt = 0
+    
     while True:
+        # limit the framerate to 60 FPS
+        dt = clock.tick(60) / 1000
+        
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
-        screen.fill("black")
-        current_player.draw(screen)
-        pygame.display.flip()
+        updatable.update(dt)
+        
+        for asteroid in asteroids:
+            if current_player.collision(asteroid):
+                sys.exit("Game over!")
 
-        # limit the framerate to 60 FPS
-        dt = clock.tick(60) / 1000
+        screen.fill("black")
+
+        for p_item in drawable:
+            p_item.draw(screen)
+        
+        pygame.display.flip()
 
 
 if __name__ == "__main__":
